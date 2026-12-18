@@ -1,0 +1,9 @@
+{
+  "name": "harvestpool-mobile",
+  "private": true,
+  "scripts": {
+    "setup": "npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios",
+    "android": "npx cap add android && npx cap sync android && npx cap open android",
+    "ios": "npx cap add ios && npx cap sync ios && npx cap open ios"
+  }
+}

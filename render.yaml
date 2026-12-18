@@ -1,0 +1,39 @@
+# One-click hosting on Render: push this folder to GitHub, then in Render choose
+# New > Blueprint and pick the repository. Render builds it, gives it an https address,
+# generates the secret keys and keeps the database on a persistent, encrypted disk.
+services:
+  - type: web
+    name: harvestpool
+    runtime: docker
+    plan: starter            # a paid plan is needed for a persistent disk
+    region: frankfurt        # closest Render region to South Africa
+    healthCheckPath: /healthz
+    disk:
+      name: harvestpool-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /data
+      - key: DATA_KEY
+        generateValue: true  # copy it from the Render dashboard into your password manager
+      - key: APP_SECRET
+        generateValue: true
+      - key: ADMIN_PHONES
+        sync: false          # you type your own number in the dashboard
+      - key: SEED
+        value: "1"
+      - key: DEV_SHOW_CODES
+        value: "1"           # testing only: shows login codes on screen until SMS is set up. Set to 0 before launch.
+      - key: CLICKATELL_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: SECURITY_CONTACT
+        sync: false

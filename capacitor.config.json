@@ -1,0 +1,11 @@
+{
+  "appId": "za.co.harvestpool.app",
+  "appName": "HarvestPool",
+  "webDir": "www",
+  "server": {
+    "url": "https://YOUR-HARVESTPOOL-DOMAIN",
+    "androidScheme": "https",
+    "errorPath": "index.html"
+  },
+  "backgroundColor": "#1b4a2a"
+}

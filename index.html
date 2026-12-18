@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HarvestPool">
+<title>HarvestPool</title>
+<meta name="claude:search" content="A simple, voice-first marketplace where small farms either pool their harvests to fill big buyer orders or sell on their own at their own price in a farm shop. Includes sign-up, plans with a free trial, multi-currency checkout with a platform fee, escrow payments, farm traceability records, town search on a map and a shelf-life clock. Picture-based guides, a guided tour for farmers and buyers, built-in translations and read-aloud. Green and maize-yellow agricultural trading app, similar to an agricultural exchange or farm-to-buyer marketplace.">
+<meta name="theme-color" content="#1b4a2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1710);--ink:light-dark(#122014,#ecf2e8);--mute:light-dark(#4f5f51,#a9b7a6);--leaf:light-dark(#1b4a2a,#14361f);--leaf2:light-dark(#2c6b3d,#215132);--maize:#f2b705;--rust:#d6452b;--good:light-dark(#1f7a3c,#6fcf86);--card:light-dark(#f1f5ee,#172619);--line:light-dark(#d5ddd1,#2a3c2c);--mapland:light-dark(#cfe5c2,#2e5a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}@media(max-width:760px){html{scroll-padding-top:8px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0 0 .4em}
+h2{font-size:clamp(28px,4.5vw,40px)}h3{font-size:20px}
+button,input,select,textarea{font:inherit;font-size:17px}
+button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--maize);color:#1b1400;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--maize);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--leaf2)}
+label{display:block;font-size:15px;font-weight:700;margin:12px 0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:18px}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;font-size:14px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--line)}
+.hash{font:12px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;opacity:.8}
+.msg{margin-top:8px;font-size:15px;font-weight:600}.msg.bad{color:var(--rust)}
+[hidden]{display:none!important}
+.otherbox{display:flex;gap:8px;margin-top:10px}.otherbox[hidden]{display:none}.otherbox input{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--leaf);color:#f4f8f0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:max(14px,env(safe-area-inset-top));flex-wrap:wrap}
+.logo{font:800 22px Archivo,sans-serif;display:flex;gap:8px;align-items:center;color:inherit;text-decoration:none}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools select{width:auto;min-height:44px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.tools select option{color:#122014}
+#acct{min-height:44px}
+#langOther input{width:9em;min-height:44px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.trial{background:var(--maize);color:#1b1400;font-weight:600;font-size:15px}
+.trial .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:6px;flex-wrap:wrap}
+.trial button{min-height:40px;background:#1b1400;color:#fff;font-size:15px}
+.hero{padding-top:26px;padding-bottom:10px}
+.hero h1{font-size:clamp(36px,6.5vw,56px);max-width:15ch;margin-bottom:.3em}
+.hero p{max-width:56ch;opacity:.92;margin:0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:22px 0 10px}
+.role{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;background:var(--maize);color:#1b1400;border-radius:20px;padding:16px;text-decoration:none;min-height:120px}
+.role.b{background:#f4f8f0;color:#122014}
+.role.c{background:#7fc46a;color:#0f2a14}
+.role b{font:800 26px Archivo,sans-serif;display:block}
+.role span{font-size:15px}
+.why-link{color:#f2d46b;font-weight:700}
+.tourBtn{display:inline-flex;align-items:center;gap:8px;background:#f4f8f0;color:#1b4a2a}
+.board{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 0 22px}
+.pc{flex:0 0 min(86%,300px);scroll-snap-align:start;background:var(--leaf2);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:7px}
+.pc .hd{display:flex;gap:10px;align-items:center}
+.pc h3{color:#fff;margin:0;font-size:19px}
+.pc .meta{font-size:14px;opacity:.9}
+.price{font:800 30px Archivo,sans-serif;color:var(--maize)}
+.bar{height:18px;border-radius:99px;background:rgba(255,255,255,.14);display:flex;overflow:hidden}
+.bar i{display:block;height:100%}
+.pc .st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.16);align-self:flex-start}
+.pc .st.locked{background:var(--maize);color:#1b1400}
+.pc button{background:rgba(255,255,255,.14);color:#fff;min-height:44px}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px}
+.bhead .row{flex-wrap:nowrap}
+.bhead h2{font-size:20px;margin:0;color:#fff}
+.bhead button{background:rgba(255,255,255,.14);color:#fff;width:48px;padding:0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+nav.tabs a{flex:none;padding:14px 13px;font-weight:700;color:var(--mute);text-decoration:none;border-bottom:4px solid transparent}
+nav.tabs a.on{color:var(--ink);border-color:var(--maize)}
+</style>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#start"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="14" width="24" height="11" rx="2" fill="#f2b705"/><circle cx="9" cy="10" r="5" fill="#7fc46a"/><circle cx="19" cy="9" r="6" fill="#e8833a"/></svg>HarvestPool</a>
+    <div class="tools">
+      <select id="lang" aria-label="Language"></select>
+      <span id="langOther" class="row" hidden><input id="langIn" placeholder="Type a language" aria-label="Type a language" enterkeyhint="done" data-tp></span>
+      <button id="acct">Sign up / Log in</button>
+    </div>
+  </div>
+</header>
+<div class="trial" id="trialBar" hidden><div class="wrap"><span id="trialTxt"></span><button id="trialPlans" data-t>See plans</button></div></div>
+<header id="heroH">
+  <div class="wrap hero">
+    <h1 data-t>Sell together. Get paid safely.</h1>
+    <p data-t>Small farms join up to fill big orders from buyers here and overseas. The buyer's money is locked in before you deliver. Talk to the app in your own language.</p>
+    <div class="roles">
+      <a class="role" href="#farmer"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true"><circle cx="44" cy="44" r="42" fill="#1b4a2a"/><path d="M20 62h48v8H20z" fill="#8a5a2b"/><path d="M30 62c0-14 6-24 14-30 8 6 14 16 14 30" fill="#7fc46a"/><path d="M44 32v30" stroke="#1b4a2a" stroke-width="3"/><circle cx="62" cy="26" r="8" fill="#f2b705"/></svg><div><b data-t>I grow food</b><span data-t>Join a group order with other farms</span></div></a>
+      <a class="role c" href="#sell"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true"><circle cx="44" cy="44" r="42" fill="#1b4a2a"/><path d="M22 34h44l-4 30H26z" fill="#f2b705"/><path d="M30 34c0-10 6-16 14-16s14 6 14 16" fill="none" stroke="#f4f8f0" stroke-width="5"/><text x="44" y="57" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="18" fill="#1b4a2a">R</text></svg><div><b data-t>Sell on my own</b><span data-t>Set your own price in the Farm shop</span></div></a>
+      <a class="role b" href="#buyer"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true"><circle cx="44" cy="44" r="42" fill="#f2b705"/><rect x="18" y="38" width="52" height="28" rx="4" fill="#1b4a2a"/><path d="M26 38l8-14h20l8 14" fill="none" stroke="#1b4a2a" stroke-width="5"/><circle cx="34" cy="52" r="6" fill="#e8833a"/><circle cx="48" cy="52" r="6" fill="#7fc46a"/><circle cx="60" cy="50" r="5" fill="#d6452b"/></svg><div><b data-t>I buy food</b><span data-t>Order from many farms at once</span></div></a>
+    </div>
+    <div class="row" style="gap:16px"><button class="tourBtn" id="tourBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg><span data-t>Take a tour</span></button><a class="why-link" href="#why" data-t>Why HarvestPool? See the problems it fixes</a></div>
+  </div>
+  <div class="wrap">
+    <div class="bhead"><h2 data-t>Buyers looking for food now</h2><div class="row"><button id="bPrev" aria-label="Previous order">‹</button><button id="bNext" aria-label="Next order">›</button></div></div>
+    <div class="board" id="board" aria-label="Open buyer orders"></div>
+    <div class="note" id="mode" style="color:#cfe0c8;padding-bottom:14px">Connecting…</div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap">
+  <a href="#why" data-v="why" data-t>Why</a>
+  <a href="#farmer" data-v="farmer" data-t>Group orders</a>
+  <a href="#sell" data-v="sell" data-t>Sell on my own</a>
+  <a href="#buyer" data-v="buyer" data-t>Buyer</a>
+  <a href="#shop" data-v="shop" data-t>Farm shop</a>
+  <a href="#preserve" data-v="preserve" data-t>Save my crop</a>
+  <a href="#plans" data-v="plans" data-t>Plans</a>
+  <a href="#owner" data-v="owner" data-t>Platform</a>
+</div></nav>
+
+<main class="wrap">
+<style>
+section.view{display:none;padding:30px 0 60px}section.view.on{display:block}
+.prob{display:grid;gap:14px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);border-radius:18px;overflow:hidden;background:var(--card)}
+.pr .p{padding:18px}.pr .f{padding:18px;background:var(--leaf);color:#f4f8f0}
+.pr .ar{display:grid;place-items:center;background:linear-gradient(90deg,var(--card) 50%,var(--leaf) 50%)}
+.pr .num{font:800 clamp(30px,5vw,44px) Archivo,sans-serif;line-height:1;color:var(--rust)}
+.pr .f a{color:#f2d46b;font-weight:700}
+.pr .src{font-size:13px;color:var(--mute)}.pr .src a{color:inherit}
+.tag{font-size:13px;font-weight:700;opacity:.8;display:block;margin-bottom:4px}
+@media(max-width:700px){.pr{grid-template-columns:minmax(0,1fr)}.pr .ar{height:34px;background:linear-gradient(180deg,var(--card) 50%,var(--leaf) 50%)}.pr .ar svg{transform:rotate(90deg)}}
+.journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.js{background:var(--card);border-radius:16px;padding:14px}
+.js .n{font:800 34px Archivo,sans-serif;color:var(--maize);line-height:1}
+.ba{display:grid;gap:10px;margin-top:12px}
+.bb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.bb span{display:block;height:30px;border-radius:8px}
+.gain{font:800 clamp(30px,5vw,44px) Archivo,sans-serif;color:var(--good)}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:10px;align-items:center}
+.rng input{padding:0;min-height:32px;border:0;accent-color:var(--leaf2)}
+</style>
+<section class="view" id="v-why">
+  <h2 data-t>Six problems small farmers face, and how HarvestPool fixes each one</h2>
+  <div class="prob" id="probs"></div>
+  <h2 style="margin-top:40px" data-t>How it works in five steps</h2>
+  <div class="journey" id="journey"></div>
+  <div class="grid" style="margin-top:30px">
+    <div class="panel">
+      <h3 data-t>What changes for one farmer</h3>
+      <p class="note" data-t>Example figures. Change them to match your farm.</p>
+      <div class="row"><div style="flex:1 1 150px"><label for="baCrop" data-t>Crop</label><select id="baCrop"></select></div><div style="flex:1 1 120px"><label for="baKg" data-t>Kilograms harvested</label><input id="baKg" type="number" min="1" value="5000"></div></div>
+      <label for="baLoss" data-t>Lost to spoilage when selling alone</label><div class="rng"><input type="range" id="baLoss" min="0" max="60" value="30"><b id="baLossV"></b></div>
+      <label for="baCut" data-t>Taken by the middleman when selling alone</label><div class="rng"><input type="range" id="baCut" min="0" max="60" value="25"><b id="baCutV"></b></div>
+      <label for="baLoss2" data-t>Lost to spoilage with a pre-sold order and cooling</label><div class="rng"><input type="range" id="baLoss2" min="0" max="40" value="8"><b id="baLoss2V"></b></div>
+    </div>
+    <div class="panel"><h3 data-t>Money in your pocket</h3><div class="ba" id="baOut"></div><p class="note" id="baNote"></p></div>
+  </div>
+</section>
+
+<style>
+.wiz{background:var(--card);border-radius:20px;padding:20px;margin-top:14px}
+.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{flex:1;height:8px;border-radius:99px;background:var(--line)}.dots i.on{background:var(--maize)}
+.q{font:800 clamp(24px,4vw,32px) Archivo,sans-serif;line-height:1.1;margin:0 0 6px}
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.crop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 6px;border-radius:16px;background:var(--bg);border:3px solid transparent;color:inherit;font-weight:700;font-size:15px;min-height:120px}
+.crop.on{border-color:var(--maize);background:light-dark(#fff8dc,#2b2a14)}
+.crop.oth{border:3px dashed var(--line)}
+.yn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.yn .bt{display:flex;gap:6px}
+.yn button{min-width:64px;background:var(--bg);color:inherit;border:2px solid var(--line)}
+.yn button.on{background:var(--leaf2);color:#fff;border-color:var(--leaf2)}
+.yn button.no.on{background:var(--mute);border-color:var(--mute)}
+.step{display:flex;align-items:center;gap:10px;margin-top:10px}
+.step button{width:56px;padding:0;font-size:26px;flex:none}
+.step input{flex:1;text-align:center;font:800 clamp(28px,6vw,40px) Archivo,sans-serif;min-height:64px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quick button{background:var(--bg);color:inherit;border:2px solid var(--line);min-height:44px}
+.quick button.on{border-color:var(--maize);background:light-dark(#fff8dc,#2b2a14)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.offer{background:var(--bg);border-radius:16px;padding:16px;margin-top:12px;display:grid;gap:8px;border:2px solid var(--line)}
+.offer.best{border-color:var(--maize)}
+.offer .get{font:800 30px Archivo,sans-serif;color:var(--good)}
+.warn{padding:10px 12px;border-radius:10px;background:light-dark(#fde8e3,#3a1b14);font-size:15px}
+.okb{padding:10px 12px;border-radius:10px;background:light-dark(#e3f4e6,#173a22);font-size:15px}
+.status{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--bg);margin-top:10px}
+.pass{background:var(--leaf);color:#f4f8f0;border-radius:16px;padding:16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+.hear{background:transparent;color:inherit;border:2px solid var(--line);min-height:44px;font-size:15px}
+.ai{border:2px dashed var(--maize)}
+.out dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0}
+.out dt{color:var(--mute);font-size:14px}.out dd{margin:0;font-weight:700}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);padding:6px;border-radius:16px;margin-bottom:18px}
+.seg2 a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;border-radius:12px;font-weight:800;color:inherit;text-decoration:none;padding:4px 8px}
+.seg2 a.on{background:var(--maize);color:#1b1400}
+.shopgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-top:14px}
+.sc{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.sc .hd{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.sc .pr2{font:800 28px Archivo,sans-serif;color:var(--good)}
+.sc button{margin-top:auto}
+.filt{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:10px}
+.filt button{flex:none;background:var(--card);color:inherit;border:2px solid var(--line);min-height:44px}
+.filt button.on{background:var(--leaf2);color:#fff;border-color:var(--leaf2)}
+.loc{position:relative}
+.locrow{display:flex;gap:8px}.locrow input{flex:1}
+.locrow button{flex:none;width:52px;padding:0}
+.sug{list-style:none;margin:4px 0 0;padding:0;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:var(--bg)}
+.sug:empty{display:none}
+.sug li button{width:100%;text-align:left;background:transparent;color:inherit;border-radius:0;font-weight:500;min-height:46px;border-bottom:1px solid var(--line)}
+.sug li button:hover,.sug li button:focus-visible{background:var(--card)}
+.map{color:var(--ink);width:100%;max-width:340px;display:block;margin-top:10px;border-radius:14px;background:light-dark(#dcecf5,#10222e);cursor:crosshair;touch-action:manipulation}
+.lochelp{margin-top:10px;padding:14px;border-radius:12px;background:light-dark(#fff8dc,#2b2a14);font-size:15px}
+.lochelp ol{margin:6px 0;padding-left:20px}
+</style>
+<section class="view" id="v-farmer">
+  <div class="seg2"><a class="on" href="#farmer" data-t>Join a group order</a><a href="#sell" data-t>Sell on my own</a></div>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0" data-t>Sell your harvest</h2><button class="ghost" id="talkF" data-t>Talk instead</button></div>
+  <p class="note" data-t>Tap the pictures. Press Hear to have any step read out loud.</p>
+  <div class="wiz" id="fw"></div>
+  <h3 style="margin-top:28px" data-t>My sales</h3>
+  <div id="mySales"></div>
+  <details class="panel ai" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center" data-t>Check my crop with a photo</summary>
+    <p class="note" data-t>AI estimate of grade and shelf life from one photo. It does not replace an official PPECB inspection.</p>
+    <input type="file" id="photo" accept="image/*">
+    <button id="photoGo" style="margin-top:10px" data-t>Check my crop</button>
+    <div class="out" id="photoOut" aria-live="polite"></div>
+  </details>
+</section>
+
+<section class="view" id="v-sell">
+  <div class="seg2"><a href="#farmer" data-t>Join a group order</a><a class="on" href="#sell" data-t>Sell on my own</a></div>
+  <h2 data-t>Sell on my own</h2>
+  <p data-t>Set your own price and amount. Buyers find you in the Farm shop and pay into escrow. You keep 98% or more: the 2% farmer fee is free on sales under R2,000 and never more than R1,500.</p>
+  <div class="wiz" id="sw"></div>
+  <h3 style="margin-top:28px" data-t>My shop</h3>
+  <div id="myShop"></div>
+  <h3 style="margin-top:28px" data-t>My shop sales</h3>
+  <div id="myShopSales"></div>
+</section>
+
+<section class="view" id="v-shop">
+  <h2 data-t>Farm shop</h2>
+  <p data-t>Buy straight from one farm at the farmer's own price. Your money is held safely until you confirm you received the goods.</p>
+  <div class="filt" id="shopCrops"></div>
+  <div class="row" style="margin-top:10px"><div style="flex:2 1 200px"><label for="shopQ" data-t>Search by crop, farm or town</label><input id="shopQ" maxlength="60" placeholder="e.g. Tzaneen" data-tp></div><div style="flex:1 1 150px"><label for="shopSort" data-t>Sort by</label><select id="shopSort"></select></div></div>
+  <div class="shopgrid" id="shopList"></div>
+  <h3 style="margin-top:28px" data-t>My purchases</h3>
+  <div id="myBuys"></div>
+</section>
+
+<style>
+.fl{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;margin-top:6px}
+.fl b{display:block;height:16px;border-radius:4px}
+.order{background:var(--card);border-radius:18px;padding:16px;margin-top:12px;display:grid;gap:10px}
+.order .top2{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
+.next{font-weight:700}
+.chain{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.chain li{border-left:4px solid var(--maize);padding:4px 10px;background:var(--bg);border-radius:6px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+.st-item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--bg);margin-top:10px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-buyer">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0" data-t>Order from many farms</h2><button class="ghost" id="talkB" data-t>Talk instead</button></div>
+  <p class="note" data-t>Three taps to post an order. You only pay a deposit once the order is full.</p>
+  <div class="wiz" id="bw"></div>
+  <a class="seg2" href="#shop" style="display:flex;justify-content:center;font-weight:800;min-height:56px;align-items:center;margin-top:18px;color:inherit;text-decoration:none" data-t>Or buy directly from one farm in the Farm shop →</a>
+  <h3 style="margin-top:28px" data-t>Farmers ready to sell</h3>
+  <div id="supply"></div>
+  <h3 style="margin-top:28px" data-t>Orders and payments</h3>
+  <p class="note" data-t>Each order shows one button for the next step. Buyers pay a 3% service fee at checkout, less on big orders and Business plans. Prototype: any member can act as the buyer.</p>
+  <div id="orders"></div>
+  <div class="grid" style="margin-top:22px">
+    <details class="panel"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center" data-t>Proof of origin for importers</summary>
+      <p class="note" data-t>Every farm, its approximate field location and its sealed record, plus each step of the deal in a chain that can't be quietly changed.</p>
+      <label for="tPool" data-t>Order</label><select id="tPool"></select>
+      <div id="trace"></div>
+    </details>
+    <div class="panel">
+      <h3 data-t>Cheap produce for processors</h3>
+      <p class="note" data-t>Produce that missed export grade or can't last the trip. Juicers, dryers and canners buy it, so it isn't wasted.</p>
+      <div id="secList"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.clock{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;margin-top:14px}
+@media(min-width:480px){.clock{grid-template-columns:150px minmax(0,1fr)}}
+.big{font:800 clamp(30px,5vw,44px) Archivo,sans-serif;line-height:1}
+.rec{margin-top:14px;padding:16px;border-radius:14px;background:var(--leaf);color:#f4f8f0}
+.rec b{color:var(--maize)}
+</style>
+<section class="view" id="v-preserve">
+  <h2 data-t>How long will my crop last?</h2>
+  <p data-t>Up to 40% of farm produce in sub-Saharan Africa is lost after harvest, mostly for lack of cooling. This clock shows how many days you have left and the best place to send your crop before it spoils.</p>
+  <div class="grid">
+    <div class="panel">
+      <div id="cCrops"></div>
+      <div class="row"><div style="flex:1 1 120px"><label for="cKg" data-t>Kilograms</label><input id="cKg" type="number" min="1" value="5000"></div><div style="flex:1 1 150px"><label for="cDate" data-t>Picked on</label><input id="cDate" type="date"></div></div>
+      <label data-t>Kept in</label>
+      <div class="quick" id="cStore"></div>
+      <div class="otherbox" id="cStoreOther" hidden><input id="cStoreName" placeholder="Where is it kept?" data-tp><input id="cStoreDays" type="number" min="1" placeholder="Days it lasts" style="max-width:9em" data-tp></div>
+      <div class="clock"><svg id="cRing" viewBox="0 0 120 120" style="width:150px;height:150px" role="img" aria-label="Days left"></svg><div><div class="big" id="cDays"></div><div class="note" id="cSub"></div><div style="margin-top:8px" id="cVal"></div></div></div>
+      <div class="rec" id="cRec"></div>
+      <div class="row" style="margin-top:12px"><button id="cSec" data-t>Sell to processors</button><button class="hear" id="cHear" data-t>Hear</button></div>
+      <div class="msg" id="cMsg" role="status"></div>
+      <p class="note" data-t>Shelf lives and prices are rough averages for planning, not guarantees.</p>
+    </div>
+    <div class="panel">
+      <h3 data-t>Cold rooms with space</h3>
+      <p class="note" data-t>Pack-houses and solar cold hubs list spare space here. The cold room pays HarvestPool's commission, so you pay only the room rate.</p>
+      <div id="stList"></div>
+      <div class="msg" id="sMsg" role="status"></div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center" data-t>List your own cold room</summary>
+        <label for="sName" data-t>Facility name</label><input id="sName" maxlength="80">
+        <div id="sLocBox"></div>
+        <div class="row"><div style="flex:1 1 110px"><label for="sTemp" data-t>Temperature</label><input id="sTemp" placeholder="2–8 °C" maxlength="30"></div><div style="flex:1 1 110px"><label for="sPal" data-t>Free pallets</label><input id="sPal" type="number" min="1"></div><div style="flex:1 1 110px"><label for="sRate" data-t>Rand per pallet per day</label><input id="sRate" type="number" min="0" step="0.5"></div></div>
+        <button id="sGo" style="margin-top:10px" data-t>List space</button>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+.plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:14px}
+.plan{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;border:3px solid transparent}
+.plan.hot{border-color:var(--maize)}
+.plan .pp{font:800 34px Archivo,sans-serif;line-height:1}
+.plan .pp small{font:600 15px Inter,sans-serif;color:var(--mute)}
+.plan ul{margin:4px 0 8px;padding-left:20px;font-size:15px}
+.plan button{margin-top:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--card);color:inherit;border:2px solid var(--line)}
+.seg button.on{background:var(--leaf2);color:#fff;border-color:var(--leaf2)}
+.fees2{display:grid;gap:10px;margin-top:12px}.fz{background:var(--card);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.fz .pc2{font:800 28px Archivo,sans-serif;color:var(--good);grid-row:span 2;align-self:center}.fz .why2{grid-column:1/-1;font-size:15px;color:var(--mute)}
+.cmp{display:grid;gap:8px;margin-top:6px}.cmp .bb span{height:24px}
+.sec{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:14px}
+.sec>div{background:var(--card);border-radius:14px;padding:14px;font-size:15px}
+.sec b{display:block;font-size:16px;margin-bottom:2px}
+</style>
+<section class="view" id="v-plans">
+  <h2 data-t>Plans</h2>
+  <p data-t>Start with 7 days of full access, free and with no card needed. After that, keep the free plan or upgrade. Paid buyer plans also lower your service fee.</p>
+  <div class="seg" id="planSeg"></div>
+  <div class="plans" id="planCards"></div>
+  <p class="note" data-t>Pay yearly and get 2 months free. Prices in rand, VAT included. Suggested launch prices.</p>
+  <h2 style="margin-top:36px" data-t>Our fees, shared fairly</h2>
+  <div class="fees2" id="feeTable"></div>
+  <h2 style="margin-top:36px" data-t>How your account and money are protected</h2>
+  <div class="sec" id="secList2"></div>
+</section>
+
+<style>
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:14px 0 22px}
+.kpi{padding:16px;border-radius:16px;background:var(--card)}
+.kpi .big{font-size:clamp(26px,4vw,36px)}
+.kpi.lead{background:var(--maize);color:#1b1400}
+.bars{display:grid;gap:8px;margin-top:12px}
+.br{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.br span{display:block;height:18px;border-radius:5px;background:var(--leaf2)}
+</style>
+<section class="view" id="v-owner">
+  <h2 id="oHead">Your revenue</h2>
+  <p class="note" data-t>HarvestPool never handles produce. It earns a small fee from buyers and farmers on each sale, a commission from cold rooms, and subscription plans.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="panel"><h3 data-t>Fees</h3><div id="fees"></div><p id="share" style="margin-top:12px"></p><h3 style="margin-top:16px" data-t>Latest payments</h3><div id="payList"></div></div>
+    <div class="panel">
+      <h3 data-t>Scale simulator</h3>
+      <div class="row"><div style="flex:1 1 120px"><label for="sim1" data-t>Farmers on platform</label><input id="sim1" type="number" min="1" value="2000"></div><div style="flex:1 1 120px"><label for="sim2" data-t>Tonnes per farmer per year</label><input id="sim2" type="number" min="0" step="0.5" value="15"></div></div>
+      <div class="row"><div style="flex:1 1 120px"><label for="sim3" data-t>Average rand per kg</label><input id="sim3" type="number" min="0" step="0.5" value="12"></div><div style="flex:1 1 120px"><label for="sim4" data-t>Farmers on Pro %</label><input id="sim4" type="number" min="0" max="100" value="15"></div></div>
+      <div class="row"><div style="flex:1 1 120px"><label for="sim5" data-t>Buyers on Business</label><input id="sim5" type="number" min="0" value="60"></div></div>
+      <div class="bars" id="simBars"></div>
+      <p class="note" id="simNote"></p>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="panel"><h3>Privacy requests (POPIA and PAIA)</h3><p class="note">Requests from users to see, correct or delete their information. You must reply within 30 days.</p><div id="reqList"></div></div>
+    <div class="panel" id="adminTools" hidden><h3>Security tools</h3><p class="note">Use these if you suspect a breach. See the cybersecurity standard for the full response plan.</p>
+      <div class="row"><button class="ghost" id="auditBtn">Show security log</button><button class="ghost" id="revokeAll" style="color:var(--rust)">Log everyone out</button><button class="ghost" id="holdBtn">Preserve evidence</button></div>
+      <p class="note" id="holdNote">Preserve evidence pauses automatic deletion of logs and records while a crime or incident is investigated (Cybercrimes Act). Turn it off when the case is closed.</p>
+      <p class="msg" id="adminMsg" role="status"></p><div id="auditList" style="max-height:320px;overflow:auto"></div></div>
+  </div>
+</section>
+</main>
+
+<style>
+.fab{position:fixed;right:16px;bottom:16px;z-index:20;width:68px;height:68px;border-radius:50%;padding:0;box-shadow:0 6px 20px rgba(0,0,0,.3);display:grid;place-items:center}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:30;max-height:88vh;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35);display:none;flex-direction:column}
+.sheet.on{display:flex}
+@media(min-width:760px){.sheet{inset:auto 20px 20px auto;width:420px;border-radius:22px;max-height:80vh}}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--leaf);color:#fff;border-radius:22px 22px 0 0;gap:8px}
+.sh b{font:800 19px Archivo,sans-serif}
+.sh button{background:rgba(255,255,255,.15);color:#fff;min-height:44px;padding:0 12px;font-size:15px}
+.sh .row{flex-wrap:nowrap;gap:6px}
+.chat{flex:1;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start;min-height:200px}
+.bub{max-width:88%;padding:10px 14px;border-radius:16px;background:var(--card);white-space:pre-wrap}
+.bub.me{justify-self:end;background:var(--maize);color:#1b1400}
+.prop{border:2px solid var(--maize);border-radius:14px;padding:12px;display:grid;gap:8px}
+.cin{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.cin input{flex:1}.cin .mic{padding:0;width:56px;flex:none}
+.mic.on{background:var(--rust);color:#fff}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.sugg button{min-height:38px;font-size:14px;background:var(--card);color:inherit;font-weight:600}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.mbox{background:var(--bg);width:min(100%,560px);max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px}
+@media(min-width:620px){.modal{align-items:center}.mbox{border-radius:22px}}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mhead button{width:48px;padding:0;background:var(--card);color:inherit}
+.tabs2{display:flex;gap:6px;margin:12px 0}
+.tabs2 button{flex:1;background:var(--card);color:inherit}
+.tabs2 button.on{background:var(--leaf2);color:#fff}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0;font-size:15px}
+.lines{display:grid;gap:6px;margin:12px 0}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}.ln span:last-child{white-space:nowrap;text-align:right}
+.ln.tot{font:800 24px Archivo,sans-serif;border-top:2px solid var(--line);padding-top:8px}
+.ln.fee{color:var(--good);font-weight:700}
+.pm{display:grid;gap:8px;margin:10px 0}
+.pm label{display:flex;gap:12px;align-items:center;padding:12px;border:2px solid var(--line);border-radius:12px;margin:0;font-weight:600}
+.pm label:has(input:checked){border-color:var(--maize)}
+.testm{padding:10px 12px;border-radius:10px;background:light-dark(#fff8dc,#2b2a14);font-size:14px;margin-top:10px}
+</style>
+<style>
+.foot{border-top:2px solid var(--line);padding:22px 0 30px;font-size:15px;color:var(--mute)}
+.foot .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.foot a{color:inherit;font-weight:600}
+.notice{margin:12px 0;background:var(--card);border-radius:12px;padding:10px 12px}
+.notice summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+</style>
+<footer class="foot"><div class="wrap"><span>© HarvestPool</span><a href="privacy.html" target="_blank" rel="noopener" data-t>Privacy policy</a><a href="paia.html" target="_blank" rel="noopener" data-t>PAIA manual</a><a href="terms.html" target="_blank" rel="noopener" data-t>Terms of use</a><a href="#" id="footPriv" data-t>My privacy and data</a><a href="mailto:" id="footIO" data-t>Contact our Information Officer</a></div></footer>
+<style>
+.bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:2px solid var(--line);grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:4px 2px;background:none;border-radius:0;color:var(--mute);font:700 12px Inter,sans-serif;text-decoration:none}
+.bnav .on{color:var(--ink)}.bnav .on svg{background:var(--maize);color:#1b1400;border-radius:12px}
+.bnav svg{width:44px;height:28px;padding:2px 10px}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+@media(max-width:760px){body:not([data-view=start]) #heroH{display:none}nav.tabs{display:none}.bnav{display:grid}body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}.fab{bottom:calc(78px + env(safe-area-inset-bottom))}section.view{padding-top:18px}}
+.mlist{display:grid;gap:8px;margin-top:12px}
+.mlist a,.mlist button{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 14px;border-radius:14px;background:var(--card);color:inherit;text-decoration:none;font-weight:700;text-align:left;width:100%}
+.mlist svg{flex:none}
+</style>
+<nav class="bnav" id="bnav" aria-label="Main">
+  <a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t>Home</span></a>
+  <a href="#sell" data-v="sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-2 12H6z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg><span data-t>Sell</span></a>
+  <a href="#buyer" data-v="buyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg><span data-t>Buy</span></a>
+  <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16"/><path d="M10 20v-6h4v6"/></svg><span data-t>Shop</span></a>
+  <button type="button" id="moreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span data-t>More</span></button>
+</nav>
+<button class="fab" id="fab" aria-label="Talk to HarvestPool"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#1b1400"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="#1b1400" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+<div class="sheet" id="sheet" role="dialog" aria-label="HarvestPool helper">
+  <div class="sh"><b data-t>HarvestPool helper</b><div class="row"><button id="voiceOn" aria-pressed="false">Read aloud: off</button><button id="closeSheet" aria-label="Close">✕</button></div></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="sugg" id="sugg"></div>
+  <div class="cin"><button class="mic" id="cMic" aria-label="Speak" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><input id="cIn" maxlength="600" placeholder="Type or press the microphone" data-tp><button id="cSend" data-t>Send</button></div>
+</div>
+<style>
+.tv{position:fixed;inset:0;z-index:60}
+.tv .blk{position:fixed;inset:0;background:transparent}
+.tv .hole{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(8,20,10,.68);outline:3px solid var(--maize);outline-offset:3px;transition:top .25s,left .25s,width .25s,height .25s;pointer-events:none}
+.tv .hole.none{box-shadow:0 0 0 200vmax rgba(8,20,10,.68);outline:0;width:0!important;height:0!important}
+.tv .tc{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),440px);background:var(--bg);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.4);transition:top .25s}
+.tv .tc h3{font-size:22px;margin:4px 0 6px}
+.tv .tc p{margin:0}
+.tv .tstep{font-size:13px;font-weight:700;color:var(--mute)}
+.tv .tdots{display:flex;gap:5px;margin:12px 0}.tv .tdots i{flex:1;height:6px;border-radius:9px;background:var(--line)}.tv .tdots i.on{background:var(--maize)}
+.tv .tnav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.tv .tnav .grp{display:flex;gap:8px}
+.tv .skip{background:none;color:var(--mute);padding:0 6px;text-decoration:underline}
+.tv .choices{display:grid;gap:8px;margin-top:12px}
+.tv .choices button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);color:inherit;min-height:60px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;margin:0 auto;max-width:440px;background:var(--leaf);color:#f4f8f0;border-radius:18px;padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast b{flex:1 1 180px}
+.toast .ghost{color:#f4f8f0}
+@media(max-width:760px){.toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
+</style>
+<div class="tv" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tTitle"><div class="blk"></div><div class="hole" id="tHole"></div><div class="tc" id="tCard"></div></div>
+<div class="toast" id="tourToast" hidden><b data-t>New here? A 1-minute tour shows you how it works.</b><button id="toastGo" data-t>Take a tour</button><button class="ghost" id="toastNo" data-t>Not now</button></div>
+<div class="modal" id="modal"><div class="mbox" role="dialog" aria-modal="true" id="mbox"></div></div>
+
+<script src="config.js"></script>
+<script src="legal-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
